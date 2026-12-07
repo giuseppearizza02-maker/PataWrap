@@ -1,0 +1,2431 @@
+<!DOCTYPE html>
+<html lang="it">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Adriana &amp; Peppe — Year 1 Wrapped</title>
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <!-- Canvas Confetti per il finale -->
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.2/dist/confetti.browser.min.js"></script>
+
+    <!-- Google Fonts: Montserrat, Plus Jakarta Sans & Space Grotesk -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Montserrat:wght@700;800;900&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@700&display=swap"
+      rel="stylesheet"
+    />
+
+    <style>
+      :root {
+        --spotify-black: #121212;
+        --spotify-green: #1db954;
+        --neon-magenta: #ff007a;
+        --neon-purple: #7b2cbf;
+        --vibrant-coral: #ff5e3a;
+        --acid-yellow: #d4ff00;
+        --electric-cyan: #00f5d4;
+      }
+
+      * {
+        box-sizing: border-box;
+        -webkit-tap-highlight-color: transparent;
+        user-select: none;
+      }
+
+      body {
+        margin: 0;
+        padding: 0;
+        background-color: #08080a;
+        color: #ffffff;
+        font-family: "Plus Jakarta Sans", sans-serif;
+        overflow: hidden;
+        height: 100dvh;
+        width: 100vw;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+
+      .font-display {
+        font-family: "Montserrat", sans-serif;
+      }
+
+      .font-mono-num {
+        font-family: "Space Grotesk", sans-serif;
+      }
+
+      /* Orientamento EXIF automatico e rotazione manuale per foto caricate */
+      .wrapped-photo {
+        image-orientation: from-image;
+        object-fit: cover;
+        width: 100%;
+        height: 100%;
+        display: block;
+        transition: transform 0.25s ease;
+      }
+
+      .wrapped-photo.fit-contain {
+        object-fit: contain;
+        background-color: #0b0b0e;
+      }
+
+      .photo-slot {
+        position: relative;
+        overflow: hidden;
+      }
+
+      .photo-controls-overlay {
+        position: absolute;
+        bottom: 8px;
+        right: 8px;
+        z-index: 35;
+        display: flex;
+        align-items: center;
+        gap: 6px;
+      }
+
+      .photo-action-btn {
+        background: rgba(18, 18, 18, 0.85);
+        color: #d4ff00;
+        border: 1px solid rgba(255, 255, 255, 0.3);
+        border-radius: 999px;
+        padding: 4px 10px;
+        font-size: 11px;
+        font-weight: 800;
+        cursor: pointer;
+        backdrop-filter: blur(8px);
+        transition: transform 0.15s ease, background 0.15s ease;
+      }
+
+      .photo-action-btn:hover {
+        background: rgba(18, 18, 18, 0.98);
+      }
+
+      .photo-action-btn:active {
+        transform: scale(0.92);
+      }
+
+      .placeholder-clickable {
+        cursor: pointer;
+        transition: background-color 0.2s ease, border-color 0.2s ease, transform 0.2s ease;
+      }
+
+      .placeholder-clickable:hover {
+        background-color: rgba(255, 255, 255, 0.14);
+        border-color: #d4ff00;
+      }
+
+      /* Sfondo ambient su desktop */
+      .ambient-bg {
+        position: fixed;
+        inset: 0;
+        z-index: 0;
+        background:
+          radial-gradient(circle at 20% 20%, rgba(123, 44, 191, 0.25), transparent 45%),
+          radial-gradient(circle at 80% 80%, rgba(29, 185, 84, 0.2), transparent 45%),
+          #08080a;
+        transition: background 0.8s ease;
+      }
+
+      /* Contenitore principale stile Story 9:16 */
+      #story-container {
+        position: relative;
+        z-index: 10;
+        width: 100%;
+        height: 100dvh;
+        max-width: 100%;
+        background: #121212;
+        overflow: hidden;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        transition:
+          transform 0.3s ease,
+          box-shadow 0.5s ease;
+      }
+
+      @media (min-width: 640px) {
+        #story-container {
+          width: min(430px, 92vw);
+          height: min(860px, 94dvh);
+          border-radius: 28px;
+          box-shadow:
+            0 25px 70px -15px rgba(0, 0, 0, 0.85),
+            0 0 0 1px rgba(255, 255, 255, 0.12);
+        }
+      }
+
+      /* Animazioni di ingresso per gli elementi delle slide */
+      @keyframes slideUpFade {
+        0% {
+          opacity: 0;
+          transform: translateY(28px) scale(0.97);
+        }
+        100% {
+          opacity: 1;
+          transform: translateY(0) scale(1);
+        }
+      }
+
+      @keyframes popIn {
+        0% {
+          opacity: 0;
+          transform: scale(0.8) rotate(-3deg);
+        }
+        70% {
+          transform: scale(1.04) rotate(1deg);
+        }
+        100% {
+          opacity: 1;
+          transform: scale(1) rotate(0deg);
+        }
+      }
+
+      @keyframes floatSlow {
+        0%,
+        100% {
+          transform: translateY(0px) rotate(0deg);
+        }
+        50% {
+          transform: translateY(-14px) rotate(4deg);
+        }
+      }
+
+      @keyframes spinSlow {
+        from {
+          transform: rotate(0deg);
+        }
+        to {
+          transform: rotate(360deg);
+        }
+      }
+
+      @keyframes pulseAura {
+        0%,
+        100% {
+          transform: scale(1) translate(0, 0);
+          opacity: 0.85;
+        }
+        33% {
+          transform: scale(1.18) translate(14px, -18px);
+          opacity: 0.95;
+        }
+        66% {
+          transform: scale(0.92) translate(-16px, 12px);
+          opacity: 0.75;
+        }
+      }
+
+      @keyframes equalizer {
+        0%,
+        100% {
+          height: 22%;
+        }
+        50% {
+          height: 95%;
+        }
+      }
+
+      @keyframes rainFall {
+        0% {
+          transform: translateY(-20px) rotate(15deg);
+          opacity: 0;
+        }
+        30% {
+          opacity: 0.75;
+        }
+        100% {
+          transform: translateY(150px) rotate(15deg);
+          opacity: 0;
+        }
+      }
+
+      @keyframes blobMorph {
+        0%,
+        100% {
+          border-radius: 42% 58% 70% 30% / 45% 45% 55% 55%;
+          transform: rotate(0deg) scale(1);
+        }
+        50% {
+          border-radius: 65% 35% 35% 65% / 55% 65% 35% 45%;
+          transform: rotate(180deg) scale(1.08);
+        }
+      }
+
+      .anim-item {
+        opacity: 0;
+      }
+
+      .slide.active .anim-item {
+        animation: slideUpFade 0.65s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+      }
+
+      .slide.active .anim-pop {
+        animation: popIn 0.7s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+      }
+
+      .delay-1 {
+        animation-delay: 0.08s !important;
+      }
+      .delay-2 {
+        animation-delay: 0.18s !important;
+      }
+      .delay-3 {
+        animation-delay: 0.3s !important;
+      }
+      .delay-4 {
+        animation-delay: 0.42s !important;
+      }
+      .delay-5 {
+        animation-delay: 0.55s !important;
+      }
+
+      /* Pattern geometrici di sfondo stile Wrapped */
+      .wrapped-grid-bg {
+        background-image:
+          linear-gradient(rgba(255, 255, 255, 0.06) 1px, transparent 1px),
+          linear-gradient(90deg, rgba(255, 255, 255, 0.06) 1px, transparent 1px);
+        background-size: 28px 28px;
+      }
+
+      .wrapped-stripes {
+        background: repeating-linear-gradient(
+          -45deg,
+          rgba(255, 255, 255, 0.06),
+          rgba(255, 255, 255, 0.06) 10px,
+          transparent 10px,
+          transparent 22px
+        );
+      }
+
+      .vinyl-disc {
+        background: radial-gradient(
+          circle at center,
+          #121212 0%,
+          #121212 16%,
+          #d4ff00 17%,
+          #d4ff00 28%,
+          #181818 29%,
+          #181818 33%,
+          #262626 34%,
+          #141414 36%,
+          #242424 48%,
+          #121212 50%,
+          #262626 65%,
+          #121212 67%,
+          #222222 84%,
+          #0d0d0d 100%
+        );
+        animation: spinSlow 9s linear infinite;
+      }
+
+      .vinyl-disc.paused {
+        animation-play-state: paused;
+      }
+
+      .eq-bar {
+        width: 5px;
+        border-radius: 99px;
+        background: #121212;
+        animation: equalizer 0.85s ease-in-out infinite;
+      }
+
+      .eq-bar.paused {
+        animation-play-state: paused;
+        height: 22% !important;
+      }
+
+      .raindrop {
+        position: absolute;
+        width: 2px;
+        height: 16px;
+        background: linear-gradient(to bottom, transparent, #00f5d4);
+        border-radius: 99px;
+        animation: rainFall 1.1s linear infinite;
+      }
+
+      /* Slide visibility */
+      .slide {
+        position: absolute;
+        inset: 0;
+        padding: 78px 20px 24px 20px;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        gap: 12px;
+        opacity: 0;
+        pointer-events: none;
+        transition: opacity 0.35s ease;
+        overflow-y: auto;
+        scrollbar-width: none;
+      }
+      .slide::-webkit-scrollbar {
+        display: none;
+      }
+
+      .slide.active {
+        opacity: 1;
+        pointer-events: auto;
+        z-index: 20;
+      }
+
+      /* Nascondi UI in modalità Screenshot */
+      .screenshot-mode #top-hud,
+      .screenshot-mode #tap-zones,
+      .screenshot-mode #media-modal,
+      .screenshot-mode .hide-on-screenshot,
+      .screenshot-mode .photo-controls-overlay {
+        opacity: 0 !important;
+        pointer-events: none !important;
+      }
+
+      .screenshot-mode #slide-8 {
+        padding-top: 20px;
+        padding-bottom: 20px;
+        justify-content: center;
+      }
+    </style>
+  </head>
+  <body>
+    <!-- Sfondo ambientale per schermi desktop -->
+    <div id="ambient-bg" class="ambient-bg"></div>
+
+    <!-- Elemento Audio HTML5 collegato al file locale canzone.mp3 -->
+    <audio id="wrapped-audio" preload="auto" loop>
+      <source src="canzone.mp3" type="audio/mpeg" />
+    </audio>
+
+    <!-- Contenitore Principale 9:16 -->
+    <main id="story-container" aria-label="Adriana e Peppe Year 1 Wrapped">
+      <!-- HUD SUPERIORE: Progress Bars + Controlli Audio / Foto & Audio / Autoplay -->
+      <header
+        id="top-hud"
+        class="relative z-40 px-3 pt-3 pb-2 transition-opacity duration-300"
+      >
+        <!-- Progress Bars -->
+        <div id="progress-container" class="flex gap-1.5 w-full mb-2"></div>
+
+        <!-- Barra Info & Controlli -->
+        <div class="flex items-center justify-between gap-1.5 px-0.5">
+          <div class="flex items-center gap-1.5 min-w-0">
+            <div
+              class="w-6 h-6 shrink-0 rounded-full bg-white/15 backdrop-blur-md flex items-center justify-center border border-white/20"
+            >
+              <span class="text-[10px] font-extrabold tracking-tighter text-[#D4FF00]"
+                >A&amp;P</span
+              >
+            </div>
+            <span
+              class="text-[11px] font-bold tracking-wide text-white/90 drop-shadow truncate"
+              >YEAR 1 WRAPPED</span
+            >
+          </div>
+
+          <div class="flex items-center gap-1.5 shrink-0">
+            <!-- Pulsante Modale Foto / Audio -->
+            <button
+              id="btn-media-panel"
+              type="button"
+              title="Seleziona foto e musica dal dispositivo o verifica i file"
+              class="px-2.5 py-1 rounded-full bg-black/50 hover:bg-black/70 backdrop-blur-md border border-[#D4FF00]/50 text-[11px] font-extrabold text-[#D4FF00] flex items-center gap-1 transition active:scale-95"
+            >
+              <span>📁</span>
+              <span>Foto / Audio</span>
+            </button>
+
+            <!-- Pulsante Auto-Play -->
+            <button
+              id="btn-autoplay"
+              type="button"
+              title="Attiva/Disattiva avanzamento automatico"
+              class="px-2 py-1 rounded-full bg-black/45 hover:bg-black/65 backdrop-blur-md border border-white/15 text-[11px] font-semibold text-white/90 flex items-center gap-1 transition active:scale-95"
+            >
+              <span id="autoplay-icon">▶</span>
+              <span class="hidden sm:inline">Auto</span>
+            </button>
+
+            <!-- Pulsante Play/Pausa Audio -->
+            <button
+              id="btn-audio"
+              type="button"
+              title="Avvia o metti in pausa Tutto il resto è noi – Nayt"
+              class="px-2.5 py-1 rounded-full bg-black/45 hover:bg-black/65 backdrop-blur-md border border-white/15 text-[11px] font-bold text-white flex items-center gap-1 transition active:scale-95"
+            >
+              <span id="audio-icon">🔇</span>
+              <span>Audio</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Mini-strip stato traccia audio & volume -->
+        <div
+          id="audio-status-bar"
+          class="mt-1.5 px-2.5 py-1 rounded-full bg-black/45 backdrop-blur-md border border-white/10 flex items-center justify-between text-[10px] text-white/85"
+        >
+          <span id="audio-status-text" class="truncate font-semibold">
+            🎵 Tutto il resto è noi – Nayt (pronto)
+          </span>
+          <div class="flex items-center gap-1.5 shrink-0 ml-2">
+            <button
+              id="btn-vol-down"
+              type="button"
+              class="px-1.5 rounded bg-white/10 hover:bg-white/20 font-bold"
+              title="Abbassa volume"
+            >
+              −
+            </button>
+            <span id="vol-display" class="font-mono-num text-[10px] w-7 text-center"
+              >80%</span
+            >
+            <button
+              id="btn-vol-up"
+              type="button"
+              class="px-1.5 rounded bg-white/10 hover:bg-white/20 font-bold"
+              title="Alza volume"
+            >
+              +
+            </button>
+          </div>
+        </div>
+      </header>
+
+      <!-- =========================================================
+           MODALE INTUITIVO "FOTO / AUDIO" (CARICAMENTO DIRETTO & STATO)
+      ========================================================== -->
+      <div
+        id="media-modal"
+        class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-md flex items-center justify-center p-3"
+      >
+        <div
+          class="w-full max-w-md bg-[#16161c] border border-white/20 rounded-3xl p-4 shadow-2xl text-xs space-y-3 max-h-[88dvh] overflow-y-auto"
+        >
+          <!-- Header Modale -->
+          <div class="flex items-center justify-between border-b border-white/10 pb-2.5">
+            <div>
+              <h3 class="font-display font-black text-base text-[#D4FF00]">
+                📁 Gestione Foto &amp; Musica
+              </h3>
+              <p class="text-[11px] text-white/65">
+                Caricamento automatico multi-estensione o selezione diretta dal PC
+              </p>
+            </div>
+            <button
+              id="btn-close-media"
+              type="button"
+              class="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 font-bold text-white flex items-center justify-center"
+              aria-label="Chiudi pannello"
+            >
+              ✕
+            </button>
+          </div>
+
+          <!-- Box Riepilogo Stato Caricamento -->
+          <div
+            id="media-diagnostic"
+            class="p-2.5 rounded-2xl bg-[#1DB954]/15 border border-[#1DB954]/40 text-[11px] leading-relaxed text-white/90"
+          >
+            Verifica dei file locali in corso...
+          </div>
+
+          <!-- Sezione Canzone MP3 -->
+          <div class="bg-white/5 rounded-2xl p-3 border border-white/10">
+            <div class="flex items-center justify-between gap-2">
+              <div class="min-w-0">
+                <div class="font-bold text-white truncate">
+                  🎵 Tutto il resto è noi – Nayt
+                </div>
+                <div id="mp3-source-label" class="text-[10px] text-[#1DB954] font-semibold mt-0.5 truncate">
+                  Sorgente locale: canzone.mp3
+                </div>
+              </div>
+              <label
+                class="px-3 py-1.5 rounded-xl bg-[#1DB954] hover:bg-[#1ed760] text-[#121212] font-display font-black text-[11px] cursor-pointer shrink-0 transition active:scale-95"
+              >
+                Scegli MP3
+                <input
+                  id="input-mp3"
+                  type="file"
+                  accept="audio/*,.mp3,.m4a,.wav"
+                  class="hidden"
+                />
+              </label>
+            </div>
+          </div>
+
+          <!-- Sezione 8 Slot Immagini (foto1..foto7 + copertina_album) -->
+          <div class="bg-white/5 rounded-2xl p-3 border border-white/10 space-y-2">
+            <div class="flex items-center justify-between">
+              <span class="font-bold text-white">📸 Foto &amp; Copertina Album (8 Slot)</span>
+              <span class="text-[10px] text-white/55">Usa Adatta / ↻ sulle foto</span>
+            </div>
+
+            <div class="space-y-1.5">
+              <!-- Slot 1 -->
+              <div class="flex items-center justify-between gap-2 bg-black/35 px-3 py-2 rounded-xl border border-white/5">
+                <div class="min-w-0">
+                  <div class="font-bold text-white truncate">1. Copertina (Slide 1 — foto1)</div>
+                  <div id="status-foto1" class="text-[10px] text-white/60 truncate">Ricerca foto1...</div>
+                </div>
+                <label class="px-2.5 py-1.5 rounded-lg bg-[#D4FF00] hover:bg-[#e5ff59] text-[#121212] font-extrabold text-[11px] cursor-pointer shrink-0">
+                  Carica foto
+                  <input id="input-foto1" type="file" accept="image/*" data-slot="foto1" class="photo-input hidden" />
+                </label>
+              </div>
+
+              <!-- Slot 2 -->
+              <div class="flex items-center justify-between gap-2 bg-black/35 px-3 py-2 rounded-xl border border-white/5">
+                <div class="min-w-0">
+                  <div class="font-bold text-white truncate">2. Archivio 1.564 (Slide 2 — foto2)</div>
+                  <div id="status-foto2" class="text-[10px] text-white/60 truncate">Ricerca foto2...</div>
+                </div>
+                <label class="px-2.5 py-1.5 rounded-lg bg-[#D4FF00] hover:bg-[#e5ff59] text-[#121212] font-extrabold text-[11px] cursor-pointer shrink-0">
+                  Carica foto
+                  <input id="input-foto2" type="file" accept="image/*" data-slot="foto2" class="photo-input hidden" />
+                </label>
+              </div>
+
+              <!-- Slot Copertina Album -->
+              <div class="flex items-center justify-between gap-2 bg-black/35 px-3 py-2 rounded-xl border border-[#1DB954]/30">
+                <div class="min-w-0">
+                  <div class="font-bold text-[#1DB954] truncate">3. Cover Album Nayt (Slide 3 — copertina_album)</div>
+                  <div id="status-copertina_album" class="text-[10px] text-white/60 truncate">Ricerca copertina_album...</div>
+                </div>
+                <label class="px-2.5 py-1.5 rounded-lg bg-[#1DB954] hover:bg-[#1ed760] text-[#121212] font-extrabold text-[11px] cursor-pointer shrink-0">
+                  Carica cover
+                  <input id="input-copertina_album" type="file" accept="image/*" data-slot="copertina_album" class="photo-input hidden" />
+                </label>
+              </div>
+
+              <!-- Slot 3 -->
+              <div class="flex items-center justify-between gap-2 bg-black/35 px-3 py-2 rounded-xl border border-white/5">
+                <div class="min-w-0">
+                  <div class="font-bold text-white truncate">4. Caparezza Villa Bellini (Slide 4 — foto3)</div>
+                  <div id="status-foto3" class="text-[10px] text-white/60 truncate">Ricerca foto3...</div>
+                </div>
+                <label class="px-2.5 py-1.5 rounded-lg bg-[#D4FF00] hover:bg-[#e5ff59] text-[#121212] font-extrabold text-[11px] cursor-pointer shrink-0">
+                  Carica foto
+                  <input id="input-foto3" type="file" accept="image/*" data-slot="foto3" class="photo-input hidden" />
+                </label>
+              </div>
+
+              <!-- Slot 4 -->
+              <div class="flex items-center justify-between gap-2 bg-black/35 px-3 py-2 rounded-xl border border-white/5">
+                <div class="min-w-0">
+                  <div class="font-bold text-white truncate">5. Comfort Zone &amp; Cibo (Slide 5 — foto4)</div>
+                  <div id="status-foto4" class="text-[10px] text-white/60 truncate">Ricerca foto4...</div>
+                </div>
+                <label class="px-2.5 py-1.5 rounded-lg bg-[#D4FF00] hover:bg-[#e5ff59] text-[#121212] font-extrabold text-[11px] cursor-pointer shrink-0">
+                  Carica foto
+                  <input id="input-foto4" type="file" accept="image/*" data-slot="foto4" class="photo-input hidden" />
+                </label>
+              </div>
+
+              <!-- Slot 5 -->
+              <div class="flex items-center justify-between gap-2 bg-black/35 px-3 py-2 rounded-xl border border-white/5">
+                <div class="min-w-0">
+                  <div class="font-bold text-white truncate">6. Audio Aura / Favara (Slide 6 — foto5)</div>
+                  <div id="status-foto5" class="text-[10px] text-white/60 truncate">Ricerca foto5...</div>
+                </div>
+                <label class="px-2.5 py-1.5 rounded-lg bg-[#D4FF00] hover:bg-[#e5ff59] text-[#121212] font-extrabold text-[11px] cursor-pointer shrink-0">
+                  Carica foto
+                  <input id="input-foto5" type="file" accept="image/*" data-slot="foto5" class="photo-input hidden" />
+                </label>
+              </div>
+
+              <!-- Slot 6 -->
+              <div class="flex items-center justify-between gap-2 bg-black/35 px-3 py-2 rounded-xl border border-white/5">
+                <div class="min-w-0">
+                  <div class="font-bold text-white truncate">7. Pronti per il Volume 2 (Slide 7 — foto6)</div>
+                  <div id="status-foto6" class="text-[10px] text-white/60 truncate">Ricerca foto6...</div>
+                </div>
+                <label class="px-2.5 py-1.5 rounded-lg bg-[#D4FF00] hover:bg-[#e5ff59] text-[#121212] font-extrabold text-[11px] cursor-pointer shrink-0">
+                  Carica foto
+                  <input id="input-foto6" type="file" accept="image/*" data-slot="foto6" class="photo-input hidden" />
+                </label>
+              </div>
+
+              <!-- Slot 7 -->
+              <div class="flex items-center justify-between gap-2 bg-black/35 px-3 py-2 rounded-xl border border-white/5">
+                <div class="min-w-0">
+                  <div class="font-bold text-white truncate">8. Card Finale (Slide 8 — foto7)</div>
+                  <div id="status-foto7" class="text-[10px] text-white/60 truncate">Ricerca foto7...</div>
+                </div>
+                <label class="px-2.5 py-1.5 rounded-lg bg-[#D4FF00] hover:bg-[#e5ff59] text-[#121212] font-extrabold text-[11px] cursor-pointer shrink-0">
+                  Carica foto
+                  <input id="input-foto7" type="file" accept="image/*" data-slot="foto7" class="photo-input hidden" />
+                </label>
+              </div>
+            </div>
+          </div>
+
+          <!-- Azioni Footer Modale -->
+          <div class="flex items-center justify-between gap-2 pt-1">
+            <button
+              id="btn-reset-media"
+              type="button"
+              class="px-3 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-[11px] font-bold text-white/90"
+            >
+              ↺ Ricarica da cartella
+            </button>
+            <button
+              id="btn-done-media"
+              type="button"
+              class="px-4 py-2 rounded-xl bg-[#1DB954] hover:bg-[#1ed760] text-[#121212] font-display font-black text-xs uppercase"
+            >
+              Fatto
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- ZONE DI TAP INVISIBILI (Sinistra = Indietro, Destra = Avanti) -->
+      <div id="tap-zones" class="absolute inset-0 z-30 flex pointer-events-auto">
+        <div id="zone-prev" class="w-[28%] h-full cursor-pointer" title="Slide precedente"></div>
+        <div id="zone-next" class="w-[72%] h-full cursor-pointer" title="Slide successiva"></div>
+      </div>
+
+      <!-- =========================================================
+           SLIDE 1: COPERTINA — BENVENUTI NEL VOSTRO ANNO 1 (FOTO 1 GRANDE)
+      ========================================================== -->
+      <section
+        id="slide-1"
+        class="slide active"
+        data-theme="cover"
+        style="
+          background: linear-gradient(
+            155deg,
+            #121212 0%,
+            #1d1035 45%,
+            #7b2cbf 85%,
+            #ff007a 100%
+          );
+        "
+      >
+        <div
+          class="absolute -top-16 -right-16 w-64 h-64 bg-[#1DB954] opacity-30 blur-2xl pointer-events-none"
+          style="animation: blobMorph 12s ease-in-out infinite"
+        ></div>
+        <div
+          class="absolute bottom-12 -left-20 w-72 h-72 bg-[#FF007A] opacity-35 blur-2xl pointer-events-none"
+          style="animation: blobMorph 10s ease-in-out infinite reverse"
+        ></div>
+        <div class="absolute inset-0 wrapped-grid-bg opacity-40 pointer-events-none"></div>
+
+        <!-- Contenuto Top -->
+        <div class="relative z-10">
+          <div
+            class="anim-item delay-1 inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-[#D4FF00] text-[#121212] font-display font-black text-xs tracking-wider uppercase shadow-lg"
+          >
+            <span>🎧</span>
+            <span>YEAR 1 WRAPPED • 365 GIORNI</span>
+          </div>
+
+          <h1
+            class="anim-item delay-2 font-display font-black text-4xl sm:text-[42px] leading-[0.98] tracking-tight text-white mt-2.5 drop-shadow-md"
+          >
+            Adriana <span class="text-[#1DB954]">&amp;</span> Peppe
+          </h1>
+
+          <div
+            class="anim-item delay-3 mt-1.5 inline-block bg-white/10 backdrop-blur-md border border-white/20 px-3 py-1 rounded-xl"
+          >
+            <p
+              class="font-display font-extrabold text-xs sm:text-sm tracking-wide text-[#00F5D4] uppercase"
+            >
+              The First Season • Catania
+            </p>
+          </div>
+        </div>
+
+        <!-- Foto 1 Grande a tutta larghezza (270px altezza) -->
+        <div class="relative z-40 my-auto anim-pop delay-3 w-full">
+          <div
+            class="photo-slot w-full h-[265px] sm:h-[285px] rounded-3xl bg-[#121212]/90 border-2 border-[#D4FF00] shadow-2xl flex flex-col items-center justify-center text-center"
+          >
+            <img
+              id="img-foto1"
+              alt="Adriana e Peppe - Copertina"
+              class="wrapped-photo hidden"
+            />
+            <!-- Segnaposto grande cliccabile -->
+            <div
+              id="fallback-foto1"
+              onclick="triggerDirectFilePicker('foto1')"
+              class="placeholder-clickable w-full h-full p-5 flex flex-col items-center justify-center border-2 border-dashed border-white/30 rounded-3xl"
+            >
+              <div class="w-14 h-14 rounded-2xl bg-[#D4FF00]/20 border border-[#D4FF00]/50 flex items-center justify-center text-3xl mb-2">
+                📸
+              </div>
+              <span class="font-display font-black text-base text-[#D4FF00] uppercase tracking-wide">
+                Inserisci foto1
+              </span>
+              <span class="text-xs text-white/75 mt-1">
+                365 Episodi • Zero Skip • Solo Play
+              </span>
+              <span class="mt-2.5 px-3 py-1 rounded-full bg-white/15 text-[11px] font-bold text-white">
+                + Tocca qui per scegliere dal PC
+              </span>
+            </div>
+
+            <div id="ctrl-foto1" class="photo-controls-overlay hidden">
+              <button
+                type="button"
+                class="photo-action-btn"
+                data-fit-slot="foto1"
+                title="Alterna Riempi / Adatta"
+              >
+                Adatta
+              </button>
+              <button
+                type="button"
+                class="photo-action-btn"
+                data-rotate-slot="foto1"
+                title="Ruota foto di 90°"
+              >
+                ↻ 90°
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Testo e CTA -->
+        <div class="relative z-10 space-y-2.5">
+          <p
+            class="anim-item delay-4 text-xs sm:text-sm leading-relaxed text-white/95 font-medium bg-black/45 backdrop-blur-md p-3 rounded-2xl border border-white/15"
+          >
+            365 giorni fa avete premuto <strong class="text-[#1DB954]">Play</strong>. Da quel
+            momento non avete più messo in pausa: tra <strong class="text-[#D4FF00]">1.564 scatti</strong>,
+            risate ciniche e piatti da dividere, questo primo anno ha avuto un ritmo tutto vostro.
+          </p>
+
+          <button
+            type="button"
+            onclick="startOrNextFromCover()"
+            class="anim-item delay-5 relative z-40 w-full py-3 px-5 rounded-full bg-[#1DB954] hover:bg-[#1ed760] text-[#121212] font-display font-black text-sm uppercase tracking-wider shadow-xl flex items-center justify-center gap-2 transition transform active:scale-95"
+          >
+            <span>Play &amp; Scopri l'Anno 1</span>
+            <span class="text-lg leading-none">→</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- =========================================================
+           SLIDE 2: IL TEMPO INSIEME & L'ARCHIVIO (1.564 FOTO + FOTO 2 GRANDE)
+      ========================================================== -->
+      <section
+        id="slide-2"
+        class="slide"
+        data-theme="time"
+        style="
+          background: linear-gradient(160deg, #004e64 0%, #121212 52%, #1b4332 100%);
+        "
+      >
+        <div class="absolute inset-0 wrapped-stripes opacity-40 pointer-events-none"></div>
+        <div
+          class="absolute -right-12 top-24 w-56 h-56 rounded-full bg-[#00F5D4]/20 blur-2xl pointer-events-none"
+        ></div>
+
+        <!-- Top Badge Location -->
+        <div class="relative z-10">
+          <div
+            class="anim-item delay-1 inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#00F5D4] text-[#121212] font-display font-extrabold text-xs uppercase tracking-wider shadow-md"
+          >
+            <span>📍</span>
+            <span>Top Location: Catania</span>
+          </div>
+
+          <h2 class="anim-item delay-2 font-display font-black text-2xl sm:text-3xl text-white mt-2 leading-tight">
+            8.760 ore &amp; 1.564 scatti.
+          </h2>
+        </div>
+
+        <!-- Foto 2 Grande a tutta larghezza (230px altezza) -->
+        <div class="relative z-40 anim-pop delay-2 w-full">
+          <div
+            class="photo-slot w-full h-[225px] sm:h-[240px] rounded-3xl bg-[#121212]/90 border-2 border-[#00F5D4] shadow-2xl flex items-center justify-center"
+          >
+            <img
+              id="img-foto2"
+              alt="Archivio 1.564 foto"
+              class="wrapped-photo hidden"
+            />
+            <div
+              id="fallback-foto2"
+              onclick="triggerDirectFilePicker('foto2')"
+              class="placeholder-clickable w-full h-full p-4 flex flex-col items-center justify-center border-2 border-dashed border-[#00F5D4]/40 rounded-3xl text-center"
+            >
+              <span class="text-3xl mb-1.5">📸</span>
+              <span class="font-display font-black text-base text-[#00F5D4] uppercase">
+                Inserisci foto2
+              </span>
+              <span class="text-xs text-white/75 mt-0.5">
+                Il vostro rullino da 1.564 ricordi (~4,3 al giorno)
+              </span>
+              <span class="mt-2 px-3 py-1 rounded-full bg-white/15 text-[11px] font-bold text-white">
+                + Tocca qui per scegliere dal PC
+              </span>
+            </div>
+
+            <div id="ctrl-foto2" class="photo-controls-overlay hidden">
+              <button
+                type="button"
+                class="photo-action-btn"
+                data-fit-slot="foto2"
+                title="Alterna Riempi / Adatta"
+              >
+                Adatta
+              </button>
+              <button
+                type="button"
+                class="photo-action-btn"
+                data-rotate-slot="foto2"
+                title="Ruota foto di 90°"
+              >
+                ↻ 90°
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Contatori Animati Compatti -->
+        <div class="relative z-10 grid grid-cols-2 gap-2.5 anim-item delay-3">
+          <div
+            class="bg-white/10 backdrop-blur-md border border-white/20 rounded-2xl p-3"
+          >
+            <span class="text-[10px] font-bold uppercase tracking-wider text-[#00F5D4]"
+              >⏳ Ore insieme</span
+            >
+            <div class="font-mono-num font-black text-2xl sm:text-3xl text-white tracking-tight mt-0.5">
+              <span class="counter" data-target="8760">0</span>
+            </div>
+          </div>
+
+          <div
+            class="bg-gradient-to-r from-[#D4FF00] to-[#1DB954] text-[#121212] rounded-2xl p-3 shadow-lg"
+          >
+            <span class="text-[10px] font-black uppercase tracking-wider text-[#121212]/80"
+              >📸 Foto scattate</span
+            >
+            <div class="font-mono-num font-black text-2xl sm:text-3xl leading-none tracking-tight mt-1">
+              <span class="counter" data-target="1564">0</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Descrizione -->
+        <div
+          class="relative z-10 anim-item delay-4 bg-black/45 backdrop-blur-md border border-white/15 rounded-2xl p-3"
+        >
+          <p class="text-xs leading-relaxed text-white/95">
+            Tra le strade di <strong class="text-[#00F5D4]">Catania</strong> avete collezionato
+            <strong class="text-[#D4FF00]">1.564 istantanee</strong> (più di 4 al giorno!): tra
+            scatti da incorniciare e foto venute <em>"così così"</em> prima di un acquazzone.
+          </p>
+        </div>
+      </section>
+
+      <!-- =========================================================
+           SLIDE 3: LA COLONNA SONORA DELL'ANNO (COPERTINA ALBUM NAYT GRANDE)
+      ========================================================== -->
+      <section
+        id="slide-3"
+        class="slide"
+        data-theme="music"
+        style="
+          background: linear-gradient(150deg, #1db954 0%, #0b5d2a 48%, #121212 100%);
+        "
+      >
+        <div class="absolute inset-0 wrapped-grid-bg opacity-30 pointer-events-none"></div>
+
+        <div class="relative z-10">
+          <div
+            class="anim-item delay-1 inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-[#121212] text-[#D4FF00] font-display font-black text-xs uppercase tracking-wider shadow-lg"
+          >
+            <span>🎶</span>
+            <span>BRANO #1 IN LOOP</span>
+          </div>
+          <h2 class="anim-item delay-2 font-display font-black text-2xl sm:text-3xl text-white mt-2 leading-tight">
+            La colonna sonora<br />del vostro Anno 1.
+          </h2>
+        </div>
+
+        <!-- Copertina Album Quadrata Grande (220x220px) + Vinile che spunta -->
+        <div class="relative z-40 my-auto flex flex-col items-center anim-pop delay-2">
+          <div class="relative flex items-center justify-center">
+            <!-- Disco vinile decorativo dietro a destra -->
+            <div
+              id="vinyl-disc"
+              class="hidden sm:flex absolute -right-12 w-44 h-44 rounded-full vinyl-disc paused shadow-2xl border-2 border-white/20 items-center justify-center pointer-events-none"
+            >
+              <div class="w-6 h-6 rounded-full bg-[#121212] border border-white/40"></div>
+            </div>
+
+            <!-- Riquadro Quadrato Cover Album -->
+            <div
+              class="photo-slot relative z-10 w-[215px] h-[215px] sm:w-[230px] sm:h-[230px] rounded-2xl bg-[#121212] border-2 border-[#D4FF00] shadow-[0_20px_50px_rgba(0,0,0,0.75)] flex items-center justify-center"
+            >
+              <img
+                id="img-copertina_album"
+                alt="Copertina Album - Tutto il resto è noi - Nayt"
+                class="wrapped-photo hidden"
+              />
+              <div
+                id="fallback-copertina_album"
+                onclick="triggerDirectFilePicker('copertina_album')"
+                class="placeholder-clickable w-full h-full p-4 flex flex-col items-center justify-center text-center border-2 border-dashed border-[#1DB954]/60 rounded-2xl"
+              >
+                <span class="text-4xl mb-2">💿</span>
+                <span class="font-display font-black text-sm text-[#D4FF00] uppercase leading-tight">
+                  Inserisci<br />copertina_album
+                </span>
+                <span class="text-[11px] text-white/75 mt-1.5">
+                  Cover ufficiale Nayt
+                </span>
+                <span class="mt-2 px-2.5 py-1 rounded-full bg-[#1DB954] text-[#121212] text-[10px] font-black uppercase">
+                  + Scegli immagine
+                </span>
+              </div>
+
+              <div id="ctrl-copertina_album" class="photo-controls-overlay hidden">
+                <button
+                  type="button"
+                  class="photo-action-btn"
+                  data-fit-slot="copertina_album"
+                  title="Alterna Riempi / Adatta"
+                >
+                  Adatta
+                </button>
+                <button
+                  type="button"
+                  class="photo-action-btn"
+                  data-rotate-slot="copertina_album"
+                  title="Ruota cover di 90°"
+                >
+                  ↻ 90°
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Barra Player Stile Spotify sotto la cover -->
+          <div
+            class="w-full mt-3.5 bg-[#121212]/90 backdrop-blur-xl border border-white/15 rounded-2xl p-3 flex items-center justify-between gap-3 shadow-xl"
+          >
+            <div class="min-w-0">
+              <div class="text-[10px] font-extrabold uppercase tracking-widest text-[#1DB954]">
+                Top Track • Anno 1
+              </div>
+              <h3 class="font-display font-black text-base sm:text-lg text-white truncate">
+                Tutto il resto è noi
+              </h3>
+              <p class="text-xs font-bold text-[#D4FF00]">Nayt</p>
+            </div>
+
+            <div class="flex items-center gap-2 shrink-0">
+              <div class="flex items-end gap-1 h-7 bg-[#1DB954] px-2 py-1 rounded-lg">
+                <div class="eq-bar paused" style="animation-delay: 0s"></div>
+                <div class="eq-bar paused" style="animation-delay: 0.2s"></div>
+                <div class="eq-bar paused" style="animation-delay: 0.4s"></div>
+                <div class="eq-bar paused" style="animation-delay: 0.1s"></div>
+              </div>
+
+              <button
+                id="btn-slide3-play"
+                type="button"
+                class="px-3.5 py-2 rounded-full bg-[#D4FF00] hover:bg-[#e5ff59] text-[#121212] font-display font-black text-xs uppercase tracking-wider shadow transition active:scale-95"
+              >
+                ▶ Ascolta
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div
+          class="relative z-10 anim-item delay-4 bg-black/45 backdrop-blur-md border border-white/15 rounded-2xl p-3"
+        >
+          <p class="text-xs leading-relaxed text-white/95">
+            In macchina o in sottofondo mentre fuori il mondo correva, questa traccia è diventata il
+            vostro manifesto:
+            <strong class="text-[#D4FF00]">rumore di fondo fuori, sintonia totale dentro.</strong>
+          </p>
+        </div>
+      </section>
+
+      <!-- =========================================================
+           SLIDE 4: TOP MOMENT & PLOT TWIST (FOTO 3 GRANDE + CAPAREZZA & PIOGGIA)
+      ========================================================== -->
+      <section
+        id="slide-4"
+        class="slide"
+        data-theme="moments"
+        style="
+          background: linear-gradient(165deg, #ff5e3a 0%, #831843 52%, #121212 100%);
+        "
+      >
+        <div class="relative z-10">
+          <div
+            class="anim-item delay-1 inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white text-[#121212] font-display font-black text-xs uppercase tracking-wider"
+          >
+            <span>⚡</span>
+            <span>HIGHLIGHTS &amp; IMPREVISTI</span>
+          </div>
+          <h2 class="anim-item delay-2 font-display font-black text-2xl sm:text-3xl text-white mt-1.5 leading-tight">
+            Top Moment &amp; Plot Twist
+          </h2>
+        </div>
+
+        <!-- Foto 3 Grande a tutta larghezza (215px altezza) -->
+        <div class="relative z-40 anim-pop delay-2 w-full">
+          <div
+            class="photo-slot w-full h-[215px] sm:h-[230px] rounded-3xl bg-[#121212]/90 border-2 border-[#D4FF00] shadow-2xl flex items-center justify-center"
+          >
+            <img
+              id="img-foto3"
+              alt="Concerto Caparezza Villa Bellini"
+              class="wrapped-photo hidden"
+            />
+            <div
+              id="fallback-foto3"
+              onclick="triggerDirectFilePicker('foto3')"
+              class="placeholder-clickable w-full h-full p-4 flex flex-col items-center justify-center border-2 border-dashed border-[#D4FF00]/50 rounded-3xl text-center"
+            >
+              <span class="text-3xl mb-1">🎤🔥</span>
+              <span class="font-display font-black text-base text-[#D4FF00] uppercase">
+                Inserisci foto3
+              </span>
+              <span class="text-xs text-white/75 mt-0.5">
+                Caparezza Live @ Villa Bellini
+              </span>
+              <span class="mt-2 px-3 py-1 rounded-full bg-white/15 text-[11px] font-bold text-white">
+                + Tocca qui per scegliere dal PC
+              </span>
+            </div>
+
+            <div id="ctrl-foto3" class="photo-controls-overlay hidden">
+              <button
+                type="button"
+                class="photo-action-btn"
+                data-fit-slot="foto3"
+                title="Alterna Riempi / Adatta"
+              >
+                Adatta
+              </button>
+              <button
+                type="button"
+                class="photo-action-btn"
+                data-rotate-slot="foto3"
+                title="Ruota foto di 90°"
+              >
+                ↻ 90°
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Due card compatte: Caparezza & Pioggia -->
+        <div class="relative z-10 space-y-2">
+          <!-- Card 1: Top Moment Caparezza -->
+          <div
+            class="anim-item delay-3 rounded-2xl bg-[#D4FF00] text-[#121212] p-3 shadow-xl border border-[#121212]"
+          >
+            <div class="flex items-center justify-between mb-0.5">
+              <span
+                class="px-2 py-0.5 rounded-full bg-[#121212] text-[#D4FF00] text-[10px] font-black uppercase tracking-wider"
+              >
+                🌟 Il Picco Massimo
+              </span>
+              <span class="text-sm font-black">Villa Bellini</span>
+            </div>
+            <h3 class="font-display font-black text-base leading-snug">
+              Concerto di Caparezza
+            </h3>
+            <p class="text-[11px] font-semibold leading-snug mt-0.5 text-[#121212]/90">
+              Energia alle stelle, voce persa a forza di cantare e la sensazione di essere nel
+              posto giusto, con la persona giusta.
+            </p>
+          </div>
+
+          <!-- Card 2: Plot Twist Pioggia -->
+          <div
+            class="anim-item delay-4 relative overflow-hidden rounded-2xl bg-[#121212]/90 backdrop-blur-md text-white p-3 shadow-xl border border-[#00F5D4]/40"
+          >
+            <div class="raindrop" style="left: 15%; animation-delay: 0.1s"></div>
+            <div class="raindrop" style="left: 42%; animation-delay: 0.4s"></div>
+            <div class="raindrop" style="left: 72%; animation-delay: 0.2s"></div>
+            <div class="raindrop" style="left: 88%; animation-delay: 0.6s"></div>
+
+            <div class="relative z-10">
+              <div class="flex items-center justify-between mb-0.5">
+                <span
+                  class="px-2 py-0.5 rounded-full bg-[#00F5D4]/20 text-[#00F5D4] border border-[#00F5D4]/40 text-[10px] font-black uppercase tracking-wider"
+                >
+                  ⛈️ Plot Twist Ricorrente
+                </span>
+                <span class="text-sm">☔</span>
+              </div>
+              <h3 class="font-display font-black text-base text-[#00F5D4] leading-snug">
+                La pioggia sempre alla sprovvista
+              </h3>
+              <p class="text-[11px] leading-snug mt-0.5 text-white/90">
+                Qualunque cosa dica il meteo, se uscite insieme una nuvola vi troverà. Ormai è il
+                vostro superpotere.
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- =========================================================
+           SLIDE 5: LA VOSTRA COMFORT ZONE (FOTO 4 GRANDE + 100% FORCHETTE / 50% VEG)
+      ========================================================== -->
+      <section
+        id="slide-5"
+        class="slide"
+        data-theme="food"
+        style="
+          background: linear-gradient(155deg, #d4ff00 0%, #ff5e3a 55%, #121212 100%);
+        "
+      >
+        <div class="absolute inset-0 wrapped-stripes opacity-25 pointer-events-none"></div>
+
+        <div class="relative z-10">
+          <div
+            class="anim-item delay-1 inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#121212] text-white font-display font-black text-xs uppercase tracking-wider"
+          >
+            <span>🍽️</span>
+            <span>COMFORT ZONE</span>
+          </div>
+
+          <h2 class="anim-item delay-2 font-display font-black text-2xl sm:text-3xl text-[#121212] mt-2 leading-tight">
+            Buone forchette (con creatività)
+          </h2>
+        </div>
+
+        <!-- Foto 4 Grande a tutta larghezza (230px altezza) -->
+        <div class="relative z-40 anim-pop delay-2 w-full">
+          <div
+            class="photo-slot w-full h-[225px] sm:h-[245px] rounded-3xl bg-[#121212] border-2 border-[#121212] shadow-2xl flex items-center justify-center"
+          >
+            <img
+              id="img-foto4"
+              alt="Comfort Zone - Buon cibo insieme"
+              class="wrapped-photo hidden"
+            />
+            <div
+              id="fallback-foto4"
+              onclick="triggerDirectFilePicker('foto4')"
+              class="placeholder-clickable w-full h-full p-4 flex flex-col items-center justify-center border-2 border-dashed border-[#D4FF00]/50 rounded-3xl text-center"
+            >
+              <div class="text-3xl mb-1.5">🍝🥗🍕</div>
+              <span class="font-display font-black text-base text-[#D4FF00] uppercase">
+                Inserisci foto4
+              </span>
+              <span class="text-xs text-white/75 mt-0.5">
+                Il cibo come linguaggio d'amore principale
+              </span>
+              <span class="mt-2 px-3 py-1 rounded-full bg-white/15 text-[11px] font-bold text-white">
+                + Tocca qui per scegliere dal PC
+              </span>
+            </div>
+
+            <div id="ctrl-foto4" class="photo-controls-overlay hidden">
+              <button
+                type="button"
+                class="photo-action-btn"
+                data-fit-slot="foto4"
+                title="Alterna Riempi / Adatta"
+              >
+                Adatta
+              </button>
+              <button
+                type="button"
+                class="photo-action-btn"
+                data-rotate-slot="foto4"
+                title="Ruota foto di 90°"
+              >
+                ↻ 90°
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Badge Split + Descrizione -->
+        <div class="relative z-10 space-y-2.5 anim-item delay-3">
+          <div class="grid grid-cols-2 gap-2 text-center">
+            <div class="bg-[#121212] border border-[#FF5E3A]/60 rounded-2xl p-2.5">
+              <div class="font-mono-num font-black text-2xl text-[#FF5E3A]">100%</div>
+              <div class="text-[10px] font-extrabold uppercase tracking-wider text-white">
+                Buone Forchette
+              </div>
+            </div>
+            <div class="bg-[#121212] border border-[#1DB954]/60 rounded-2xl p-2.5">
+              <div class="font-mono-num font-black text-2xl text-[#1DB954]">50%</div>
+              <div class="text-[10px] font-extrabold uppercase tracking-wider text-white">
+                Lei Vegetariana
+              </div>
+            </div>
+          </div>
+
+          <div
+            class="bg-[#121212]/90 backdrop-blur-md border border-white/15 rounded-2xl p-3"
+          >
+            <p class="text-xs leading-relaxed text-white/95">
+              Avete assaggiato praticamente tutto: con
+              <strong class="text-[#FF5E3A]">Peppe</strong> pronto a esplorare ogni menù e
+              <strong class="text-[#1DB954]">Adriana</strong> che dimostra ogni giorno quanto la
+              cucina vegetariana sappia essere spettacolare.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <!-- =========================================================
+           SLIDE 6: IL VOSTRO "AUDIO AURA" + FOTO 5 GRANDE
+      ========================================================== -->
+      <section id="slide-6" class="slide" data-theme="aura" style="background: #121212">
+        <div
+          class="absolute inset-0 overflow-hidden pointer-events-none flex items-center justify-center"
+        >
+          <div
+            class="absolute w-72 h-72 rounded-full bg-[#7B2CBF] blur-3xl opacity-80 -top-6 -left-10"
+            style="animation: pulseAura 7s ease-in-out infinite"
+          ></div>
+          <div
+            class="absolute w-72 h-72 rounded-full bg-[#FF007A] blur-3xl opacity-75 top-24 -right-12"
+            style="animation: pulseAura 8s ease-in-out infinite reverse"
+          ></div>
+          <div
+            class="absolute w-64 h-64 rounded-full bg-[#D4FF00] blur-3xl opacity-50 bottom-16 left-8"
+            style="animation: pulseAura 9s ease-in-out infinite 1s"
+          ></div>
+        </div>
+
+        <div class="relative z-10">
+          <div
+            class="anim-item delay-1 inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/15 backdrop-blur-md border border-white/25 text-white font-display font-black text-xs uppercase tracking-wider"
+          >
+            <span>🔮</span>
+            <span>IL VOSTRO AUDIO AURA</span>
+          </div>
+
+          <h2
+            class="anim-item delay-2 font-display font-black text-2xl sm:text-3xl text-white mt-2 leading-[1.08] drop-shadow"
+          >
+            Caos <span class="text-[#D4FF00]">Dolcemente</span> Cinico
+          </h2>
+        </div>
+
+        <!-- Foto 5 Grande a tutta larghezza (220px altezza) -->
+        <div class="relative z-40 anim-pop delay-2 w-full">
+          <div
+            class="photo-slot w-full h-[215px] sm:h-[235px] rounded-3xl bg-black/75 border-2 border-[#FF007A] shadow-2xl flex items-center justify-center"
+          >
+            <img
+              id="img-foto5"
+              alt="Inside joke - Linticchieddi di Favara"
+              class="wrapped-photo hidden"
+            />
+            <div
+              id="fallback-foto5"
+              onclick="triggerDirectFilePicker('foto5')"
+              class="placeholder-clickable w-full h-full p-4 flex flex-col items-center justify-center border-2 border-dashed border-[#FF007A]/60 rounded-3xl text-center"
+            >
+              <span class="text-3xl mb-1.5">🔮✨</span>
+              <span class="font-display font-black text-base text-[#00F5D4] uppercase">
+                Inserisci foto5
+              </span>
+              <span class="text-xs text-white/75 mt-0.5">
+                Black humor &amp; i “linticchieddi” di Favara
+              </span>
+              <span class="mt-2 px-3 py-1 rounded-full bg-white/15 text-[11px] font-bold text-white">
+                + Tocca qui per scegliere dal PC
+              </span>
+            </div>
+
+            <div id="ctrl-foto5" class="photo-controls-overlay hidden">
+              <button
+                type="button"
+                class="photo-action-btn"
+                data-fit-slot="foto5"
+                title="Alterna Riempi / Adatta"
+              >
+                Adatta
+              </button>
+              <button
+                type="button"
+                class="photo-action-btn"
+                data-rotate-slot="foto5"
+                title="Ruota foto di 90°"
+              >
+                ↻ 90°
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Card Inside Joke + Descrizione -->
+        <div
+          class="relative z-10 anim-item delay-3 bg-black/60 backdrop-blur-md border border-white/20 rounded-2xl p-3.5 space-y-2"
+        >
+          <div class="flex flex-wrap items-center gap-1.5">
+            <span
+              class="px-2.5 py-0.5 rounded-full bg-[#FF007A] text-white text-[10px] font-black uppercase"
+              >Black Humor</span
+            >
+            <span
+              class="px-2.5 py-0.5 rounded-full bg-[#00F5D4] text-[#121212] text-[10px] font-black uppercase"
+              >I “linticchieddi” di Favara</span
+            >
+          </div>
+          <p class="text-xs leading-relaxed text-white/95">
+            Dove gli altri vedono un imprevisto, voi ci costruite sopra una battuta che capireste
+            solo voi — accompagnata dal mito intramontabile dei
+            <strong class="text-[#D4FF00]">“linticchieddi” di Favara</strong>.
+          </p>
+        </div>
+      </section>
+
+      <!-- =========================================================
+           SLIDE 7: PRONTI PER IL VOLUME 2 + FOTO 6 GRANDE
+      ========================================================== -->
+      <section
+        id="slide-7"
+        class="slide"
+        data-theme="vol2"
+        style="
+          background: linear-gradient(155deg, #7b2cbf 0%, #121212 52%, #1db954 100%);
+        "
+      >
+        <div class="absolute inset-0 wrapped-grid-bg opacity-35 pointer-events-none"></div>
+
+        <div class="relative z-10">
+          <div
+            class="anim-item delay-1 inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#D4FF00] text-[#121212] font-display font-black text-xs uppercase tracking-wider"
+          >
+            <span>🚀</span>
+            <span>NEXT CHAPTER • STAGIONE 2</span>
+          </div>
+
+          <h2
+            class="anim-item delay-2 font-display font-black text-3xl text-white mt-2 leading-tight"
+          >
+            Pronti per il <span class="text-[#1DB954]">Volume 2</span>
+          </h2>
+        </div>
+
+        <!-- Foto 6 Grande a tutta larghezza (240px altezza) -->
+        <div class="relative z-40 my-auto anim-pop delay-2 w-full">
+          <div
+            class="photo-slot w-full h-[235px] sm:h-[255px] rounded-3xl bg-[#121212]/90 border-2 border-[#1DB954] shadow-2xl flex items-center justify-center"
+          >
+            <img
+              id="img-foto6"
+              alt="Pronti per il Volume 2 - Adriana e Peppe"
+              class="wrapped-photo hidden"
+            />
+            <div
+              id="fallback-foto6"
+              onclick="triggerDirectFilePicker('foto6')"
+              class="placeholder-clickable w-full h-full p-4 flex flex-col items-center justify-center border-2 border-dashed border-[#1DB954]/50 rounded-3xl text-center"
+            >
+              <span class="text-3xl mb-1.5">🚀❤️</span>
+              <span class="font-display font-black text-base text-[#1DB954] uppercase">
+                Inserisci foto6
+              </span>
+              <span class="text-xs text-white/75 mt-0.5">
+                Adriana &amp; Peppe • Stagione 2 in arrivo
+              </span>
+              <span class="mt-2 px-3 py-1 rounded-full bg-white/15 text-[11px] font-bold text-white">
+                + Tocca qui per scegliere dal PC
+              </span>
+            </div>
+
+            <div id="ctrl-foto6" class="photo-controls-overlay hidden">
+              <button
+                type="button"
+                class="photo-action-btn"
+                data-fit-slot="foto6"
+                title="Alterna Riempi / Adatta"
+              >
+                Adatta
+              </button>
+              <button
+                type="button"
+                class="photo-action-btn"
+                data-rotate-slot="foto6"
+                title="Ruota foto di 90°"
+              >
+                ↻ 90°
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div class="relative z-10 space-y-2.5">
+          <p
+            class="anim-item delay-4 text-xs sm:text-sm leading-relaxed text-white/95 bg-black/50 backdrop-blur-md p-3.5 rounded-2xl border border-white/15"
+          >
+            Il primo anno era solo l'intro, e il rullino è già a quota
+            <strong class="text-[#D4FF00]">1.564 foto</strong>. Preparate l'ombrello e fate spazio
+            in memoria:
+            <strong class="text-[#1DB954]"
+              >la Stagione 2 di Adriana &amp; Peppe promette ancora meglio.</strong
+            >
+          </p>
+
+          <button
+            type="button"
+            onclick="nextSlide()"
+            class="anim-item delay-5 relative z-40 w-full py-3 px-5 rounded-full bg-white hover:bg-white/90 text-[#121212] font-display font-black text-xs sm:text-sm uppercase tracking-wider shadow-xl flex items-center justify-center gap-2 transition transform active:scale-95"
+          >
+            <span>Vedi la Card Riassuntiva</span>
+            <span>✨</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- =========================================================
+           SLIDE 8: CARD RIASSUNTIVA FINALE (SHARE CARD + FOTO 7 GRANDE)
+      ========================================================== -->
+      <section
+        id="slide-8"
+        class="slide"
+        data-theme="summary"
+        style="
+          background: radial-gradient(
+            circle at top right,
+            #ff007a 0%,
+            #240046 48%,
+            #121212 100%
+          );
+        "
+      >
+        <div
+          id="share-card"
+          class="relative z-10 my-auto bg-[#121212] border-2 border-white/25 rounded-3xl p-3.5 shadow-2xl overflow-hidden anim-pop delay-1"
+        >
+          <div
+            class="h-1.5 w-full bg-gradient-to-r from-[#1DB954] via-[#D4FF00] to-[#FF007A] rounded-full mb-2.5"
+          ></div>
+
+          <!-- Foto 7 Grande in cima alla Card Riassuntiva (185px altezza) -->
+          <div class="relative z-40 w-full mb-2.5">
+            <div
+              class="photo-slot w-full h-[180px] sm:h-[195px] rounded-2xl bg-white/5 border border-white/20 flex items-center justify-center shadow-lg"
+            >
+              <img
+                id="img-foto7"
+                alt="Adriana e Peppe - Card Finale"
+                class="wrapped-photo hidden"
+              />
+              <div
+                id="fallback-foto7"
+                onclick="triggerDirectFilePicker('foto7')"
+                class="placeholder-clickable w-full h-full p-3 flex flex-col items-center justify-center border-2 border-dashed border-[#D4FF00]/45 rounded-2xl text-center"
+              >
+                <span class="text-2xl mb-1">❤️📸</span>
+                <span class="font-display font-black text-sm text-[#D4FF00] uppercase">
+                  Inserisci foto7
+                </span>
+                <span class="text-[11px] text-white/70">
+                  La vostra foto copertina per la Share Card (tocca per caricare)
+                </span>
+              </div>
+
+              <div id="ctrl-foto7" class="photo-controls-overlay hidden">
+                <button
+                  type="button"
+                  class="photo-action-btn"
+                  data-fit-slot="foto7"
+                  title="Alterna Riempi / Adatta"
+                >
+                  Adatta
+                </button>
+                <button
+                  type="button"
+                  class="photo-action-btn"
+                  data-rotate-slot="foto7"
+                  title="Ruota foto di 90°"
+                >
+                  ↻ 90°
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Intestazione Card -->
+          <div class="flex items-center justify-between gap-2 pb-2 border-b border-white/10">
+            <div>
+              <span class="text-[9px] font-black uppercase tracking-widest text-[#1DB954]"
+                >OFFICIAL RECAP • 365 GIORNI</span
+              >
+              <h2 class="font-display font-black text-base sm:text-lg text-white leading-tight">
+                ADRIANA &amp; PEPPE — <span class="text-[#D4FF00]">YEAR 1</span>
+              </h2>
+            </div>
+            <span
+              class="px-2.5 py-1 rounded-full bg-[#1DB954]/20 border border-[#1DB954]/40 text-[#1DB954] font-display font-black text-[10px]"
+              >WRAPPED</span
+            >
+          </div>
+
+          <!-- Lista Compatta 6 Highlights -->
+          <div class="mt-2 space-y-1 text-[11px]">
+            <div class="flex items-center justify-between bg-white/5 rounded-xl px-2.5 py-1.5">
+              <span class="text-white/65 font-semibold">📍 Città</span>
+              <span class="font-bold text-white text-right">Catania</span>
+            </div>
+
+            <div class="flex items-center justify-between bg-white/5 rounded-xl px-2.5 py-1.5">
+              <span class="text-white/65 font-semibold">📸 Foto scattate</span>
+              <span class="font-bold text-[#D4FF00] text-right">1.564 (~4,3/giorno)</span>
+            </div>
+
+            <div class="flex items-center justify-between bg-white/5 rounded-xl px-2.5 py-1.5 gap-2">
+              <span class="text-white/65 font-semibold shrink-0">🎵 Brano dell'anno</span>
+              <span class="font-bold text-[#1DB954] text-right truncate"
+                >Tutto il resto è noi – Nayt</span
+              >
+            </div>
+
+            <div class="flex items-center justify-between bg-white/5 rounded-xl px-2.5 py-1.5 gap-2">
+              <span class="text-white/65 font-semibold shrink-0">🌟 Top Moment</span>
+              <span class="font-bold text-white text-right">Caparezza @ Villa Bellini</span>
+            </div>
+
+            <div class="flex items-center justify-between bg-white/5 rounded-xl px-2.5 py-1.5 gap-2">
+              <span class="text-white/65 font-semibold shrink-0">🌧️ Nemico giurato</span>
+              <span class="font-bold text-[#00F5D4] text-right">Pioggia a tradimento</span>
+            </div>
+
+            <div class="flex items-center justify-between bg-white/5 rounded-xl px-2.5 py-1.5 gap-2">
+              <span class="text-white/65 font-semibold shrink-0">🍽️ Vibe &amp; Joke</span>
+              <span class="font-bold text-[#FF5E3A] text-right truncate"
+                >Buone forchette • "linticchieddi" Favara</span
+              >
+            </div>
+          </div>
+        </div>
+
+        <!-- Pulsanti Azione (Nascosti in Modalità Screenshot) -->
+        <div class="hide-on-screenshot relative z-40 mt-2 grid grid-cols-2 gap-2 transition-opacity duration-300">
+          <button
+            id="btn-screenshot"
+            type="button"
+            onclick="toggleScreenshotMode()"
+            class="py-2.5 px-3 rounded-full bg-[#D4FF00] hover:bg-[#e1ff4d] text-[#121212] font-display font-black text-xs uppercase tracking-wide shadow-lg flex items-center justify-center gap-1.5 transition active:scale-95"
+          >
+            <span>📷</span>
+            <span>Modalità Screen</span>
+          </button>
+
+          <button
+            type="button"
+            onclick="restartWrapped()"
+            class="py-2.5 px-3 rounded-full bg-white/15 hover:bg-white/25 backdrop-blur-md border border-white/20 text-white font-display font-bold text-xs uppercase tracking-wide flex items-center justify-center gap-1.5 transition active:scale-95"
+          >
+            <span>↺</span>
+            <span>Rivedi dall'inizio</span>
+          </button>
+        </div>
+
+        <!-- Banner discreto per uscire dalla modalità screenshot -->
+        <div id="screenshot-exit-hint" class="hidden fixed bottom-4 left-1/2 -translate-x-1/2 z-50">
+          <button
+            type="button"
+            onclick="toggleScreenshotMode()"
+            class="px-4 py-2 rounded-full bg-black/80 text-white/90 border border-white/25 text-xs font-bold shadow-xl backdrop-blur-md"
+          >
+            Tocca qui per mostrare i controlli
+          </button>
+        </div>
+      </section>
+    </main>
+
+    <script>
+      // =========================================================================
+      // CONFIGURAZIONE E STATO GLOBALE
+      // =========================================================================
+      const TOTAL_SLIDES = 8;
+      const SLIDE_DURATION_MS = 7500;
+      const MEDIA_IMAGE_SLOTS = [
+        "foto1",
+        "foto2",
+        "copertina_album",
+        "foto3",
+        "foto4",
+        "foto5",
+        "foto6",
+        "foto7"
+      ];
+
+      // Tutte le estensioni e doppie estensioni Windows da tentare in automatico
+      const PHOTO_CANDIDATE_EXTS = [
+        ".jpg",
+        ".jpeg",
+        ".JPG",
+        ".JPEG",
+        ".png",
+        ".PNG",
+        ".webp",
+        ".jpg.jpg",
+        ".jpeg.jpg",
+        ".jpg.jpeg"
+      ];
+
+      let currentSlide = 1;
+      let isAutoplayActive = false;
+      let progressValue = 0;
+      let lastFrameTime = null;
+      let rafId = null;
+      let isScreenshotMode = false;
+
+      // Rotazioni manuali e modalità fit ('cover' | 'contain') per ogni slot
+      const photoRotations = {};
+      const photoFitModes = {};
+      MEDIA_IMAGE_SLOTS.forEach((s) => {
+        photoRotations[s] = 0;
+        photoFitModes[s] = "cover";
+      });
+
+      // ObjectURL creati tramite file picker da rilasciare se resettati
+      const customObjectUrls = {};
+
+      const ambientThemes = {
+        1: "radial-gradient(circle at 20% 20%, rgba(123, 44, 191, 0.35), transparent 50%), radial-gradient(circle at 80% 80%, rgba(255, 0, 122, 0.28), transparent 50%), #08080a",
+        2: "radial-gradient(circle at 20% 20%, rgba(0, 245, 212, 0.25), transparent 50%), radial-gradient(circle at 80% 80%, rgba(29, 185, 84, 0.25), transparent 50%), #08080a",
+        3: "radial-gradient(circle at 30% 20%, rgba(29, 185, 84, 0.35), transparent 55%), #08080a",
+        4: "radial-gradient(circle at 25% 25%, rgba(255, 94, 58, 0.32), transparent 50%), radial-gradient(circle at 80% 80%, rgba(131, 24, 67, 0.35), transparent 50%), #08080a",
+        5: "radial-gradient(circle at 25% 20%, rgba(212, 255, 0, 0.25), transparent 50%), radial-gradient(circle at 80% 80%, rgba(255, 94, 58, 0.28), transparent 50%), #08080a",
+        6: "radial-gradient(circle at 30% 30%, rgba(123, 44, 191, 0.4), transparent 50%), radial-gradient(circle at 75% 75%, rgba(255, 0, 122, 0.35), transparent 50%), #08080a",
+        7: "radial-gradient(circle at 20% 20%, rgba(123, 44, 191, 0.35), transparent 50%), radial-gradient(circle at 80% 80%, rgba(29, 185, 84, 0.3), transparent 50%), #08080a",
+        8: "radial-gradient(circle at 75% 20%, rgba(255, 0, 122, 0.38), transparent 55%), #08080a"
+      };
+
+      // =========================================================================
+      // GESTIONE AUDIO (CANZONE MP3 LOCALE / CARICATA + FALLBACK SINTETIZZATORE)
+      // =========================================================================
+      const audioManager = {
+        audioEl: null,
+        synthCtx: null,
+        synthInterval: null,
+        usingSynth: false,
+        playing: false,
+        volume: 0.8,
+        customMp3Url: null,
+
+        init() {
+          this.audioEl = document.getElementById("wrapped-audio");
+          if (this.audioEl) {
+            this.audioEl.volume = this.volume;
+          }
+          this.updateVolumeUI();
+        },
+
+        isPlaying() {
+          return this.playing;
+        },
+
+        setVolume(val) {
+          this.volume = Math.max(0, Math.min(1, Number(val.toFixed(2))));
+          if (this.audioEl) {
+            this.audioEl.volume = this.volume;
+          }
+          this.updateVolumeUI();
+        },
+
+        updateVolumeUI() {
+          const volDisplay = document.getElementById("vol-display");
+          if (volDisplay) {
+            volDisplay.textContent = `${Math.round(this.volume * 100)}%`;
+          }
+        },
+
+        updatePlaybackUI() {
+          const icon = document.getElementById("audio-icon");
+          const statusText = document.getElementById("audio-status-text");
+          const vinyl = document.getElementById("vinyl-disc");
+          const eqBars = document.querySelectorAll(".eq-bar");
+          const slide3Btn = document.getElementById("btn-slide3-play");
+
+          if (this.playing) {
+            if (icon) icon.textContent = "🔊";
+            if (statusText) {
+              statusText.textContent = this.usingSynth
+                ? "🎹 Base Chill Synth attiva (carica MP3 se vuoi)"
+                : "🎵 In riproduzione: Tutto il resto è noi – Nayt";
+            }
+            if (vinyl) vinyl.classList.remove("paused");
+            eqBars.forEach((b) => b.classList.remove("paused"));
+            if (slide3Btn) slide3Btn.textContent = "⏸ Pausa";
+          } else {
+            if (icon) icon.textContent = "🔇";
+            if (statusText) {
+              statusText.textContent = "🎵 Tutto il resto è noi – Nayt (in pausa)";
+            }
+            if (vinyl) vinyl.classList.add("paused");
+            eqBars.forEach((b) => b.classList.add("paused"));
+            if (slide3Btn) slide3Btn.textContent = "▶ Ascolta";
+          }
+        },
+
+        startSynthFallback() {
+          this.usingSynth = true;
+          try {
+            const AudioCtx = window.AudioContext || window.webkitAudioContext;
+            if (!this.synthCtx) {
+              this.synthCtx = new AudioCtx();
+            }
+            if (this.synthCtx.state === "suspended") {
+              this.synthCtx.resume();
+            }
+            if (this.synthInterval) clearInterval(this.synthInterval);
+
+            const chords = [
+              [261.63, 329.63, 392.0, 493.88],
+              [220.0, 261.63, 329.63, 392.0],
+              [174.61, 220.0, 261.63, 349.23],
+              [196.0, 246.94, 293.66, 392.0]
+            ];
+            let step = 0;
+
+            const playChord = () => {
+              if (!this.playing || !this.usingSynth || !this.synthCtx) return;
+              const now = this.synthCtx.currentTime;
+              const notes = chords[step % chords.length];
+              step++;
+
+              notes.forEach((freq) => {
+                const osc = this.synthCtx.createOscillator();
+                const gain = this.synthCtx.createGain();
+                osc.type = "triangle";
+                osc.frequency.setValueAtTime(freq, now);
+
+                const peak = 0.04 * this.volume;
+                gain.gain.setValueAtTime(0.0001, now);
+                gain.gain.exponentialRampToValueAtTime(Math.max(0.0002, peak), now + 0.35);
+                gain.gain.exponentialRampToValueAtTime(0.0001, now + 2.2);
+
+                osc.connect(gain);
+                gain.connect(this.synthCtx.destination);
+                osc.start(now);
+                osc.stop(now + 2.3);
+              });
+            };
+
+            playChord();
+            this.synthInterval = setInterval(playChord, 2400);
+          } catch (err) {
+            console.warn("Web Audio fallback non disponibile:", err);
+          }
+        },
+
+        stopSynthFallback() {
+          if (this.synthInterval) {
+            clearInterval(this.synthInterval);
+            this.synthInterval = null;
+          }
+        },
+
+        async play() {
+          if (!this.audioEl) this.init();
+          try {
+            this.usingSynth = false;
+            this.stopSynthFallback();
+            await this.audioEl.play();
+            this.playing = true;
+          } catch (err) {
+            this.playing = true;
+            this.startSynthFallback();
+          }
+          this.updatePlaybackUI();
+        },
+
+        pause() {
+          if (this.audioEl) {
+            this.audioEl.pause();
+          }
+          this.stopSynthFallback();
+          this.playing = false;
+          this.updatePlaybackUI();
+        },
+
+        async toggle() {
+          if (this.playing) {
+            this.pause();
+          } else {
+            await this.play();
+          }
+        },
+
+        loadCustomMp3(file) {
+          if (!this.audioEl) this.init();
+          if (this.customMp3Url) {
+            URL.revokeObjectURL(this.customMp3Url);
+          }
+          this.customMp3Url = URL.createObjectURL(file);
+          this.audioEl.src = this.customMp3Url;
+          this.audioEl.load();
+
+          const mp3Label = document.getElementById("mp3-source-label");
+          if (mp3Label) {
+            mp3Label.textContent = `✓ File selezionato: ${file.name}`;
+          }
+          this.play();
+        },
+
+        resetToLocalMp3() {
+          if (!this.audioEl) this.init();
+          if (this.customMp3Url) {
+            URL.revokeObjectURL(this.customMp3Url);
+            this.customMp3Url = null;
+          }
+          this.audioEl.src = "canzone.mp3";
+          this.audioEl.load();
+
+          const mp3Label = document.getElementById("mp3-source-label");
+          if (mp3Label) {
+            mp3Label.textContent = "Sorgente locale: canzone.mp3";
+          }
+          if (this.playing) {
+            this.play();
+          }
+        }
+      };
+
+      // =========================================================================
+      // RICERCA AUTOMATICA MULTI-ESTENSIONE PER LE 7 FOTO + COPERTINA ALBUM
+      // =========================================================================
+      function triggerDirectFilePicker(slot) {
+        const input = document.getElementById(`input-${slot}`);
+        if (input) {
+          input.click();
+        }
+      }
+
+      function applyPhotoTransformAndFit(slot) {
+        const img = document.getElementById(`img-${slot}`);
+        const fitBtn = document.querySelector(`[data-fit-slot="${slot}"]`);
+        if (!img) return;
+
+        const deg = photoRotations[slot] || 0;
+        const fitMode = photoFitModes[slot] || "cover";
+
+        if (fitMode === "contain") {
+          img.classList.add("fit-contain");
+          if (fitBtn) fitBtn.textContent = "Riempi";
+        } else {
+          img.classList.remove("fit-contain");
+          if (fitBtn) fitBtn.textContent = "Adatta";
+        }
+
+        const scale = deg % 180 !== 0 && fitMode === "cover" ? 1.25 : 1;
+        img.style.transform = `rotate(${deg}deg) scale(${scale})`;
+      }
+
+      function revealPhotoInSlot(slot, srcUrl, statusLabel) {
+        const img = document.getElementById(`img-${slot}`);
+        const fallback = document.getElementById(`fallback-${slot}`);
+        const ctrlOverlay = document.getElementById(`ctrl-${slot}`);
+        const statusEl = document.getElementById(`status-${slot}`);
+
+        if (img) {
+          img.src = srcUrl;
+          img.classList.remove("hidden");
+        }
+        if (fallback) {
+          fallback.classList.add("hidden");
+        }
+        if (ctrlOverlay) {
+          ctrlOverlay.classList.remove("hidden");
+        }
+        if (statusEl) {
+          statusEl.textContent = `✓ ${statusLabel}`;
+          statusEl.className = "text-[10px] font-bold text-[#1DB954] truncate";
+        }
+        updateDiagnosticBox();
+      }
+
+      function showFallbackInSlot(slot, statusLabel) {
+        const img = document.getElementById(`img-${slot}`);
+        const fallback = document.getElementById(`fallback-${slot}`);
+        const ctrlOverlay = document.getElementById(`ctrl-${slot}`);
+        const statusEl = document.getElementById(`status-${slot}`);
+
+        if (img) {
+          img.classList.add("hidden");
+          img.removeAttribute("src");
+        }
+        if (fallback) {
+          fallback.classList.remove("hidden");
+        }
+        if (ctrlOverlay) {
+          ctrlOverlay.classList.add("hidden");
+        }
+        if (statusEl) {
+          statusEl.textContent = statusLabel;
+          statusEl.className = "text-[10px] text-amber-300/80 truncate";
+        }
+        updateDiagnosticBox();
+      }
+
+      function probeLocalPhotoCandidates(slot, index = 0) {
+        if (customObjectUrls[slot]) return;
+
+        if (index >= PHOTO_CANDIDATE_EXTS.length) {
+          showFallbackInSlot(slot, `Non trovata in cartella — caricala qui →`);
+          return;
+        }
+
+        const candidateFilename = `${slot}${PHOTO_CANDIDATE_EXTS[index]}`;
+        const tester = new Image();
+
+        tester.onload = () => {
+          if (customObjectUrls[slot]) return;
+          revealPhotoInSlot(slot, candidateFilename, `Trovata: ${candidateFilename}`);
+        };
+
+        tester.onerror = () => {
+          probeLocalPhotoCandidates(slot, index + 1);
+        };
+
+        tester.src = candidateFilename;
+      }
+
+      function initAllPhotos() {
+        MEDIA_IMAGE_SLOTS.forEach((slot) => {
+          photoRotations[slot] = 0;
+          photoFitModes[slot] = "cover";
+          applyPhotoTransformAndFit(slot);
+          probeLocalPhotoCandidates(slot, 0);
+        });
+      }
+
+      function updateDiagnosticBox() {
+        const diag = document.getElementById("media-diagnostic");
+        if (!diag) return;
+
+        const loadedCount = MEDIA_IMAGE_SLOTS.filter((slot) => {
+          const img = document.getElementById(`img-${slot}`);
+          return img && !img.classList.contains("hidden");
+        }).length;
+
+        if (loadedCount === MEDIA_IMAGE_SLOTS.length) {
+          diag.className =
+            "p-2.5 rounded-2xl bg-[#1DB954]/20 border border-[#1DB954]/50 text-[11px] leading-relaxed text-white";
+          diag.innerHTML = `<strong>Perfetto!</strong> Tutte e <strong>8 le immagini</strong> (7 foto + copertina album) sono state caricate nelle slide.`;
+        } else {
+          diag.className =
+            "p-2.5 rounded-2xl bg-amber-500/15 border border-amber-400/40 text-[11px] leading-relaxed text-amber-100";
+          diag.innerHTML =
+            `Rilevate <strong>${loadedCount} su ${MEDIA_IMAGE_SLOTS.length}</strong> immagini dalla cartella. ` +
+            `Puoi anche toccare direttamente i riquadri tratteggiati nelle slide per caricare le foto mancanti.`;
+        }
+      }
+
+      // =========================================================================
+      // PROGRESS BARS, CONTATORI E CORIANDOLI
+      // =========================================================================
+      function initProgressBars() {
+        const container = document.getElementById("progress-container");
+        container.innerHTML = "";
+        for (let i = 1; i <= TOTAL_SLIDES; i++) {
+          const track = document.createElement("div");
+          track.className = "h-1 flex-1 bg-white/25 rounded-full overflow-hidden cursor-pointer";
+          track.onclick = (e) => {
+            e.stopPropagation();
+            goToSlide(i);
+          };
+
+          const fill = document.createElement("div");
+          fill.id = `progress-fill-${i}`;
+          fill.className = "h-full bg-white rounded-full transition-none";
+          fill.style.width = i < currentSlide ? "100%" : "0%";
+
+          track.appendChild(fill);
+          container.appendChild(track);
+        }
+      }
+
+      function updateProgressBarsUI() {
+        for (let i = 1; i <= TOTAL_SLIDES; i++) {
+          const fill = document.getElementById(`progress-fill-${i}`);
+          if (!fill) continue;
+          if (i < currentSlide) {
+            fill.style.width = "100%";
+          } else if (i > currentSlide) {
+            fill.style.width = "0%";
+          } else {
+            fill.style.width = isAutoplayActive ? `${Math.min(100, progressValue)}%` : "100%";
+          }
+        }
+      }
+
+      function animateCountersInSlide(slideEl) {
+        const counters = slideEl.querySelectorAll(".counter");
+        counters.forEach((counter) => {
+          const target = parseInt(counter.getAttribute("data-target"), 10);
+          const duration = 1350;
+          const startTime = performance.now();
+
+          function update(now) {
+            const elapsed = now - startTime;
+            const progress = Math.min(elapsed / duration, 1);
+            const eased = progress === 1 ? 1 : 1 - Math.pow(2, -10 * progress);
+            const currentVal = Math.floor(eased * target);
+            counter.textContent = currentVal.toLocaleString("it-IT");
+            if (progress < 1) {
+              requestAnimationFrame(update);
+            } else {
+              counter.textContent = target.toLocaleString("it-IT");
+            }
+          }
+          requestAnimationFrame(update);
+        });
+      }
+
+      function fireCelebrationConfetti() {
+        if (typeof confetti !== "function") return;
+        const colors = ["#1DB954", "#D4FF00", "#FF007A", "#00F5D4", "#FF5E3A"];
+
+        confetti({
+          particleCount: 65,
+          spread: 70,
+          origin: { y: 0.65 },
+          colors
+        });
+
+        setTimeout(() => {
+          confetti({
+            particleCount: 40,
+            angle: 60,
+            spread: 55,
+            origin: { x: 0.1, y: 0.7 },
+            colors
+          });
+          confetti({
+            particleCount: 40,
+            angle: 120,
+            spread: 55,
+            origin: { x: 0.9, y: 0.7 },
+            colors
+          });
+        }, 280);
+      }
+
+      // =========================================================================
+      // NAVIGAZIONE TRA LE SLIDE
+      // =========================================================================
+      function goToSlide(slideNumber) {
+        if (slideNumber < 1) slideNumber = 1;
+        if (slideNumber > TOTAL_SLIDES) {
+          isAutoplayActive = false;
+          updateAutoplayButtonUI();
+          return;
+        }
+
+        if (isScreenshotMode) {
+          toggleScreenshotMode(false);
+        }
+
+        currentSlide = slideNumber;
+        progressValue = 0;
+        lastFrameTime = performance.now();
+
+        for (let i = 1; i <= TOTAL_SLIDES; i++) {
+          const el = document.getElementById(`slide-${i}`);
+          if (!el) continue;
+          if (i === currentSlide) {
+            el.classList.remove("active");
+            void el.offsetWidth;
+            el.classList.add("active");
+            el.scrollTop = 0;
+
+            if (i === 2) {
+              animateCountersInSlide(el);
+            }
+            if (i === 8) {
+              fireCelebrationConfetti();
+            }
+          } else {
+            el.classList.remove("active");
+          }
+        }
+
+        const ambient = document.getElementById("ambient-bg");
+        if (ambient && ambientThemes[currentSlide]) {
+          ambient.style.background = ambientThemes[currentSlide];
+        }
+
+        updateProgressBarsUI();
+      }
+
+      async function startOrNextFromCover() {
+        if (!audioManager.isPlaying()) {
+          await audioManager.play();
+        }
+        nextSlide();
+      }
+
+      function nextSlide() {
+        if (currentSlide < TOTAL_SLIDES) {
+          goToSlide(currentSlide + 1);
+        }
+      }
+
+      function prevSlide() {
+        if (currentSlide > 1) {
+          goToSlide(currentSlide - 1);
+        } else {
+          goToSlide(1);
+        }
+      }
+
+      function restartWrapped() {
+        goToSlide(1);
+      }
+
+      // =========================================================================
+      // AUTOPLAY & MODALITÀ SCREENSHOT
+      // =========================================================================
+      function animationLoop(now) {
+        if (isAutoplayActive && !isScreenshotMode) {
+          if (!lastFrameTime) lastFrameTime = now;
+          const delta = now - lastFrameTime;
+          lastFrameTime = now;
+
+          progressValue += (delta / SLIDE_DURATION_MS) * 100;
+          if (progressValue >= 100) {
+            if (currentSlide < TOTAL_SLIDES) {
+              nextSlide();
+            } else {
+              isAutoplayActive = false;
+              updateAutoplayButtonUI();
+              updateProgressBarsUI();
+            }
+          } else {
+            updateProgressBarsUI();
+          }
+        } else {
+          lastFrameTime = now;
+        }
+        rafId = requestAnimationFrame(animationLoop);
+      }
+
+      function updateAutoplayButtonUI() {
+        const icon = document.getElementById("autoplay-icon");
+        const btn = document.getElementById("btn-autoplay");
+        if (isAutoplayActive) {
+          icon.textContent = "⏸";
+          btn.classList.add("border-[#1DB954]", "text-[#1DB954]");
+        } else {
+          icon.textContent = "▶";
+          btn.classList.remove("border-[#1DB954]", "text-[#1DB954]");
+        }
+      }
+
+      function toggleScreenshotMode(forceState) {
+        const container = document.getElementById("story-container");
+        const hint = document.getElementById("screenshot-exit-hint");
+        const modal = document.getElementById("media-modal");
+        isScreenshotMode = typeof forceState === "boolean" ? forceState : !isScreenshotMode;
+
+        if (isScreenshotMode) {
+          modal.classList.add("hidden");
+          container.classList.add("screenshot-mode");
+          hint.classList.remove("hidden");
+        } else {
+          container.classList.remove("screenshot-mode");
+          hint.classList.add("hidden");
+        }
+      }
+
+      // =========================================================================
+      // INIZIALIZZAZIONE EVENTI
+      // =========================================================================
+      window.addEventListener("DOMContentLoaded", () => {
+        audioManager.init();
+        initProgressBars();
+        updateProgressBarsUI();
+        updateAutoplayButtonUI();
+        initAllPhotos();
+        rafId = requestAnimationFrame(animationLoop);
+
+        // Tap zones
+        document.getElementById("zone-prev").addEventListener("click", prevSlide);
+        document.getElementById("zone-next").addEventListener("click", nextSlide);
+
+        // Apertura / chiusura Modale Foto & Audio
+        const modal = document.getElementById("media-modal");
+        document.getElementById("btn-media-panel").addEventListener("click", (e) => {
+          e.stopPropagation();
+          modal.classList.remove("hidden");
+        });
+        document.getElementById("btn-close-media").addEventListener("click", (e) => {
+          e.stopPropagation();
+          modal.classList.add("hidden");
+        });
+        document.getElementById("btn-done-media").addEventListener("click", (e) => {
+          e.stopPropagation();
+          modal.classList.add("hidden");
+        });
+        modal.addEventListener("click", (e) => {
+          if (e.target === modal) {
+            modal.classList.add("hidden");
+          }
+        });
+
+        // Caricamento diretto del file MP3
+        const inputMp3 = document.getElementById("input-mp3");
+        if (inputMp3) {
+          inputMp3.addEventListener("change", (e) => {
+            const file = e.target.files && e.target.files[0];
+            if (file) {
+              audioManager.loadCustomMp3(file);
+            }
+          });
+        }
+
+        // Caricamento diretto delle 8 immagini tramite input[type=file] + URL.createObjectURL
+        document.querySelectorAll(".photo-input").forEach((input) => {
+          input.addEventListener("change", (e) => {
+            const file = e.target.files && e.target.files[0];
+            const slot = input.getAttribute("data-slot");
+            if (file && slot) {
+              if (customObjectUrls[slot]) {
+                URL.revokeObjectURL(customObjectUrls[slot]);
+              }
+              const objUrl = URL.createObjectURL(file);
+              customObjectUrls[slot] = objUrl;
+              photoRotations[slot] = 0;
+              photoFitModes[slot] = "cover";
+              applyPhotoTransformAndFit(slot);
+              revealPhotoInSlot(slot, objUrl, `Caricata: ${file.name}`);
+            }
+          });
+        });
+
+        // Pulsanti di rotazione rapida 90° su ogni foto
+        document.querySelectorAll("[data-rotate-slot]").forEach((btn) => {
+          btn.addEventListener("click", (e) => {
+            e.stopPropagation();
+            const slot = btn.getAttribute("data-rotate-slot");
+            if (!slot) return;
+            photoRotations[slot] = ((photoRotations[slot] || 0) + 90) % 360;
+            applyPhotoTransformAndFit(slot);
+          });
+        });
+
+        // Pulsanti Adatta / Riempi su ogni foto
+        document.querySelectorAll("[data-fit-slot]").forEach((btn) => {
+          btn.addEventListener("click", (e) => {
+            e.stopPropagation();
+            const slot = btn.getAttribute("data-fit-slot");
+            if (!slot) return;
+            photoFitModes[slot] = photoFitModes[slot] === "contain" ? "cover" : "contain";
+            applyPhotoTransformAndFit(slot);
+          });
+        });
+
+        // Ripristina ricerca da cartella
+        document.getElementById("btn-reset-media").addEventListener("click", (e) => {
+          e.stopPropagation();
+          MEDIA_IMAGE_SLOTS.forEach((slot) => {
+            if (customObjectUrls[slot]) {
+              URL.revokeObjectURL(customObjectUrls[slot]);
+              delete customObjectUrls[slot];
+            }
+          });
+          audioManager.resetToLocalMp3();
+          initAllPhotos();
+        });
+
+        // Controlli Volume
+        document.getElementById("btn-vol-down").addEventListener("click", (e) => {
+          e.stopPropagation();
+          audioManager.setVolume(audioManager.volume - 0.1);
+        });
+        document.getElementById("btn-vol-up").addEventListener("click", (e) => {
+          e.stopPropagation();
+          audioManager.setVolume(audioManager.volume + 0.1);
+        });
+
+        // Toggle Autoplay
+        document.getElementById("btn-autoplay").addEventListener("click", (e) => {
+          e.stopPropagation();
+          isAutoplayActive = !isAutoplayActive;
+          if (isAutoplayActive && currentSlide === TOTAL_SLIDES) {
+            goToSlide(1);
+          } else {
+            progressValue = 0;
+            lastFrameTime = performance.now();
+            updateProgressBarsUI();
+          }
+          updateAutoplayButtonUI();
+        });
+
+        // Toggle Audio principale & bottone nella Slide 3
+        document.getElementById("btn-audio").addEventListener("click", async (e) => {
+          e.stopPropagation();
+          await audioManager.toggle();
+        });
+
+        document.getElementById("btn-slide3-play").addEventListener("click", async (e) => {
+          e.stopPropagation();
+          await audioManager.toggle();
+        });
+
+        // Tastiera
+        window.addEventListener("keydown", (e) => {
+          if (e.key === "ArrowRight" || e.key === " ") {
+            e.preventDefault();
+            nextSlide();
+          } else if (e.key === "ArrowLeft") {
+            e.preventDefault();
+            prevSlide();
+          } else if (e.key === "Escape") {
+            modal.classList.add("hidden");
+            if (isScreenshotMode) toggleScreenshotMode(false);
+          }
+        });
+
+        // Swipe Touch
+        let touchStartX = 0;
+        let touchStartY = 0;
+        const storyContainer = document.getElementById("story-container");
+
+        storyContainer.addEventListener(
+          "touchstart",
+          (e) => {
+            touchStartX = e.changedTouches[0].screenX;
+            touchStartY = e.changedTouches[0].screenY;
+          },
+          { passive: true }
+        );
+
+        storyContainer.addEventListener(
+          "touchend",
+          (e) => {
+            const touchEndX = e.changedTouches[0].screenX;
+            const touchEndY = e.changedTouches[0].screenY;
+            const diffX = touchEndX - touchStartX;
+            const diffY = touchEndY - touchStartY;
+
+            if (Math.abs(diffX) > 45 && Math.abs(diffX) > Math.abs(diffY)) {
+              if (diffX < 0) {
+                nextSlide();
+              } else {
+                prevSlide();
+              }
+            }
+          },
+          { passive: true }
+        );
+      });
+    </script>
+  </body>
+</html>
