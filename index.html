@@ -2259,6 +2259,26 @@
         document.getElementById("zone-prev").addEventListener("click", prevSlide);
         document.getElementById("zone-next").addEventListener("click", nextSlide);
 
+        // Avvio automatico della canzone all'apertura + sblocco istantaneo al primo tocco sullo schermo
+        const autoUnlockAudio = async () => {
+          if (!audioManager.isPlaying()) {
+            await audioManager.play();
+          }
+          if (audioManager.isPlaying()) {
+            window.removeEventListener("pointerdown", autoUnlockAudio);
+            window.removeEventListener("touchstart", autoUnlockAudio);
+            window.removeEventListener("keydown", autoUnlockAudio);
+          }
+        };
+
+        // Prova l'avvio immediato al caricamento
+        audioManager.play().catch(() => {});
+
+        // Se il browser blocca l'autoplay iniziale, la fa partire al primo tocco ovunque
+        window.addEventListener("pointerdown", autoUnlockAudio, { passive: true });
+        window.addEventListener("touchstart", autoUnlockAudio, { passive: true });
+        window.addEventListener("keydown", autoUnlockAudio, { passive: true });
+
         // Apertura / chiusura Modale Foto & Audio
         const modal = document.getElementById("media-modal");
         document.getElementById("btn-media-panel").addEventListener("click", (e) => {
